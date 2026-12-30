@@ -37,8 +37,9 @@ summary h2{justify-content:flex-start;gap:8px}summary h2::before{content:"▸"}d
 .pc{width:4.2rem;text-align:right}
 :root{--d:#7a5bb5}
 @media(prefers-color-scheme:dark){:root{--d:#ab90e3}}
-summary h2 .grip{touch-action:none;user-select:none;-webkit-user-select:none;border:0;padding:0 8px;font-size:1.3rem;line-height:1}
-.drag{outline:2px solid var(--l)}
+#sort summary{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.drag{opacity:.35}.before{box-shadow:0 -5px 0 var(--l)}.after{box-shadow:0 5px 0 var(--l)}
+.ghost{position:fixed;z-index:20;transform:scale(1.2);background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 24px #0007;pointer-events:none}
 #err{text-align:center;font-size:2rem;margin-top:8px}
 .shake{animation:sh .4s;border-color:var(--s)!important}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style></head><body><main>
@@ -66,13 +67,13 @@ summary h2 .grip{touch-action:none;user-select:none;-webkit-user-select:none;bor
 <label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label>
 <label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label>
 </details>
-<div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)"><button type="button" class="grip" aria-label="Drag to move">≡</button>Spending <span id="ts"></span></h2></summary>
+<div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2></summary>
 <div class="row"><input class="n" id="sa" inputmode="decimal" placeholder="Amount"><select id="sc"><option>Food</option><option>Petrol and toll</option><option>Groceries</option><option>Shopping</option><option>Family</option><option>Health</option><option>Fun</option><option>Other</option></select></div>
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
 <div id="cats"></div><div id="spend"></div></details>
-<details data-k="commit" open><summary><h2 style="--k:var(--c)"><button type="button" class="grip" aria-label="Drag to move">≡</button>Monthly commitments <span id="tc"></span></h2></summary>
+<details data-k="commit" open><summary><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2></summary>
 <div class="sub">Tick each one after you pay it.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
-<details data-k="yearly" open><summary><h2 style="--k:var(--y)"><button type="button" class="grip" aria-label="Drag to move">≡</button>Yearly bills <span id="ty"></span></h2></summary>
+<details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary>
 <div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details></div>
 </div><div id="yview" hidden></div>
 <label class="row"><span class="n sub">Currency</span><input class="a" id="cur" maxlength="4"></label>
@@ -161,7 +162,7 @@ function totals(){
 }
 const step=n=>{document.activeElement.blur();yr?d.setFullYear(d.getFullYear()+n):d.setMonth(d.getMonth()+n);render()};
 let sx=null,sy=0;
-document.addEventListener("touchstart",e=>{sx=null;if($("app").hidden||e.touches.length>1||e.target.closest("input,select,button,label"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchstart",e=>{sx=null;if($("app").hidden||e.touches.length>1||e.target.closest("input,select,button,label,summary"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",e=>{if(sx===null)return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(x)>60&&Math.abs(x)>1.5*Math.abs(y))step(x<0?1:-1)},{passive:true});
 document.addEventListener("keydown",e=>{if($("app").hidden||e.target.closest("input,select"))return;if(e.key=="ArrowLeft")step(-1);if(e.key=="ArrowRight")step(1)});
 $("tabm").onclick=()=>{yr=false;render()};
@@ -220,18 +221,25 @@ history.scrollRestoration="manual";$("msg").hidden=true;$("lock").hidden=false;
 screen(has?"Enter PIN":"Create a 6-digit PIN",has?"":"If you forget it, your records can’t be recovered.");
 const sort=$("sort"),kids=()=>[...sort.children];
 (get("order")||"").split(",").forEach(k=>{const x=kids().find(c=>c.dataset.k===k);if(x)sort.append(x)});
-sort.querySelectorAll(".grip").forEach(h=>{const card=h.closest("details");let was=null;
- h.onclick=e=>e.preventDefault();
- h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);was=kids().map(c=>[c,c.open]);was.forEach(([c])=>c.open=false);card.classList.add("drag");
-  const r=h.getBoundingClientRect();scrollBy(0,r.top+r.height/2-e.clientY)};
- h.onpointermove=e=>{if(!was)return;const p=card.previousElementSibling,n=card.nextElementSibling,mid=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};
-  if(p&&e.clientY<mid(p))card.after(p);else if(n&&e.clientY>mid(n))card.before(n)};
- h.onpointerup=h.onpointercancel=()=>{if(!was)return;was.forEach(([c,o])=>c.open=o);was=null;card.classList.remove("drag");card.scrollIntoView({block:"nearest"});
-  try{localStorage.setItem("order",kids().map(c=>c.dataset.k).join())}catch(e){}}});
-$("wipe").onclick=()=>{const b=$("wipe");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to erase all records";return}localStorage.removeItem("money_enc");localStorage.removeItem("money");location.reload()};
-$("lockbtn").onclick=async()=>{await chain;location.reload()};
-$("backup").onclick=async()=>{await chain;const name="my-money-backup-"+new Date().toISOString().slice(0,10)+".txt",f=new File([get("money_enc")],name,{type:"text/plain"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
- const a=el("a",{href:URL.createObjectURL(f),download:name});document.body.append(a);a.click();a.remove()};
-let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(away&&!$("app").hidden&&Date.now()-away>60000)location.reload()});
+sort.querySelectorAll("summary").forEach(h=>{const card=h.parentElement;let wait,x0,y0,y,ghost=null,raf,target,after;
+ const others=()=>kids().filter(c=>c!==card),clear=()=>others().forEach(c=>c.classList.remove("before","after"));
+ function place(){ghost.style.top=y-ghost.offsetHeight/2+"px";clear();const list=others(),next=list.find(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});
+  target=next||list[list.length-1];after=!next;target.classList.add(after?"after":"before")}
+ function loop(){const step=y<90?-9:y>innerHeight-90?9:0;if(step){scrollBy(0,step);place()}raf=requestAnimationFrame(loop)}
+ function begin(){const title=h.querySelector("h2").cloneNode(true);title.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  ghost=el("div",{className:"ghost"},title);const w=Math.min(card.offsetWidth,innerWidth/1.2-8);ghost.style.width=w+"px";ghost.style.left=(innerWidth-w)/2+"px";
+  document.body.append(ghost);card.classList.add("drag");navigator.vibrate&&navigator.vibrate(30);place();loop()}
+ function finish(drop){clearTimeout(wait);if(!ghost)return;cancelAnimationFrame(raf);ghost.remove();ghost=null;clear();card.classList.remove("drag");
+  if(drop){after?target.after(card):target.before(card);try{localStorage.setItem("order",kids().map(c=>c.dataset.k).join())}catch(e){}}}
+ h.addEventListener("touchstart",e=>{finish(false);if(e.touches.length>1)return;x0=e.touches[0].clientX;y0=y=e.touches[0].clientY;wait=setTimeout(begin,2000)},{passive:true});
+ h.addEventListener("touchmove",e=>{y=e.touches[0].clientY;if(ghost){e.preventDefault();place()}else if(Math.hypot(e.touches[0].clientX-x0,y-y0)>10)clearTimeout(wait)},{passive:false});
+ h.addEventListener("touchend",e=>{if(ghost)e.preventDefault();finish(true)},{passive:false});
+ h.addEventListener("touchcancel",()=>finish(false));
+ h.oncontextmenu=e=>e.preventDefault()});
+/* keep the field being typed in on screen when the phone keyboard opens */
+let typing=null;
+const hold=()=>{if(!typing||document.activeElement!==typing)return;const v=window.visualViewport,top=v?v.offsetTop:0,high=v?v.height:innerHeight,r=typing.getBoundingClientRect();
+ if(r.top<top+10||r.bottom>top+high-10)scrollBy(0,r.top-top-high*.35)};
+document.addEventListener("focusin",e=>{if(!e.target.matches("#app input:not([type=checkbox])"))return;typing=e.target;[100,350,700].forEach(t=>setTimeout(hold,t))});
+window.visualViewport&&visualViewport.addEventListener("resize",()=>setTimeout(hold,50));
 </script></body></html>

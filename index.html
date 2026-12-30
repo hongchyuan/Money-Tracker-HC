@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
 main{max-width:30rem;margin:auto;padding:16px}
-section{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+section,details{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
 h2{font-size:1.05rem;margin:0;display:flex;justify-content:space-between;border-bottom:3px solid var(--k,var(--line));padding-bottom:6px}
 input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
 button{cursor:pointer;font-weight:600}
@@ -28,30 +28,48 @@ button{cursor:pointer;font-weight:600}
 .add{width:100%;margin-top:10px}
 #msg{text-align:center}
 [hidden]{display:none!important}
+#center{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+.pw{text-align:center;font-size:1.4rem}.pw.on{border:2px solid var(--l)}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#pad button{padding:12px;font-size:1.4rem;touch-action:manipulation}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary h2{justify-content:flex-start;gap:8px}summary h2::before{content:"▸"}details[open]>summary h2::before{content:"▾"}summary h2 span{margin-left:auto}
+.pc{width:4.2rem;text-align:right}
+:root{--d:#7a5bb5}
+@media(prefers-color-scheme:dark){:root{--d:#ab90e3}}
 </style></head><body><main>
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
-<div id="lock" hidden>
-<section><h2 id="lt"></h2><input class="add" type="password" id="p1" placeholder="Password" aria-label="Password"><input class="add" type="password" id="p2" placeholder="Type it again" aria-label="Type password again"><button class="add" id="go"></button><p class="sub" id="lm"></p></section>
+<div id="lock" hidden><div id="center">
+<section><h2 id="lt"></h2><input class="add pw" type="password" inputmode="none" id="p1" placeholder="Password" aria-label="Password"><input class="add pw" type="password" inputmode="none" id="p2" placeholder="Type it again" aria-label="Type password again"><div id="pad"></div><button class="add" id="go"></button><button class="add x" id="abc">Use letter keyboard</button><p class="sub" id="lm"></p></section></div>
 <section><div class="sub">Restore a backup: type its password above, then choose the file. It replaces the records on this phone.</div><input class="add" type="file" id="file"></section>
 <button class="add" id="wipe">Forgot password? Erase and start again</button></div>
 <div id="app" hidden>
 <div class="row" style="margin:0 0 12px"><button class="n" id="tabm">Month</button><button class="n" id="taby">Year</button></div>
-<div class="nav"><button id="prev" aria-label="Previous">‹</button><span id="month"></span><button id="next" aria-label="Next">›</button></div>
+<div class="nav" style="justify-content:center"><span id="month"></span></div>
+<div class="sub" style="text-align:center">Swipe left or right to change</div>
 <div id="mview">
 <section>
 <div class="sub">Left this month</div><div id="left"></div>
 <div class="bar" id="bar"></div><div id="sum"></div>
-<label class="row"><span class="n">Monthly income</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label>
-<label class="row"><span class="n">Side income (this month)</span><input class="a" id="side" inputmode="decimal" placeholder="0"></label>
 </section>
+<details data-k="pay" open><summary><h2 style="--k:var(--d)">Salary <span id="tp"></span></h2></summary>
+<label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label>
+<label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label>
+<label class="row"><span class="n">Side income (this month)</span><input class="a" id="side" inputmode="decimal" placeholder="0"></label>
+<div class="sub">Deductions. For tax and KWSP, type a % of salary or an amount.</div>
+<div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div>
+<div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div>
+<label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label>
+<label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label>
+</details>
 <section><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2>
 <div class="row"><input class="n" id="sa" inputmode="decimal" placeholder="Amount"><select id="sc"><option>Food</option><option>Petrol and toll</option><option>Groceries</option><option>Shopping</option><option>Family</option><option>Health</option><option>Fun</option><option>Other</option></select></div>
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
 <div id="cats"></div><div id="spend"></div></section>
-<section><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2>
-<div class="sub">Tick each one after you pay it.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></section>
-<section><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2>
-<div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></section>
+<details data-k="commit" open><summary><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2></summary>
+<div class="sub">Tick each one after you pay it.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
+<details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary>
+<div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details>
 </div><div id="yview" hidden></div>
 <label class="row"><span class="n sub">Currency</span><input class="a" id="cur" maxlength="4"></label>
 <div class="row"><button class="n" id="backup">Backup</button><button class="n" id="lockbtn">Lock</button></div>
@@ -66,7 +84,12 @@ commit:["House / rent","Car loan","Phone and internet","Utilities"].map(n=>({id:
 yearly:["Car maintenance","Car insurance","Road tax","Life / medical insurance"].map(n=>({id:uid(),n,a:0,m:0})),months:{}});
 let yr=false,S,doc=null,timer,busy=false,dirty=false,d=new Date();d.setDate(1);
 const key=()=>d.getFullYear()+"-"+(d.getMonth()+1);
-const M=()=>S.months[key()]||(S.months[key()]={inc:S.income,paid:{},spend:[]});
+const cp=o=>JSON.parse(JSON.stringify(o||{}));
+const M=()=>{const m=S.months[key()]||(S.months[key()]={inc:S.income,paid:{},spend:[]});if(!m.pay)m.pay=cp(S.pay);return m};
+const pay=m=>m.pay||S.pay||{};
+const cut=(m,k)=>{const x=pay(m)[k];return !x?0:x.p?m.inc*x.v/100:x.v};
+const ded=m=>cut(m,"tax")+cut(m,"kwsp")+(pay(m).socso||0)+(pay(m).eis||0);
+const setPay=(k,v)=>{const m=M();m.pay[k]=v;S.pay=cp(m.pay);save();totals()};
 const view=()=>S.months[key()]||{inc:S.income,paid:{},spend:[]};
 const money=v=>(v<0?"-":"")+S.cur+" "+Math.abs(v).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
 function el(t,p={},...kids){const e=Object.assign(document.createElement(t),p);e.append(...kids);return e}
@@ -86,7 +109,7 @@ function field(item,prop,cls,ph){const i=el("input",{className:cls,placeholder:p
  i.oninput=()=>{item[prop]=prop=="a"?num(i.value):i.value;save();totals()};return i}
 function render(){
  const m=view();$("month").textContent=MO[d.getMonth()]+" "+d.getFullYear();
- $("inc").value=m.inc||"";$("side").value=m.side||"";$("cur").value=S.cur;
+ $("inc").value=m.inc||"";$("side").value=m.side||"";["allow","socso","eis"].forEach(k=>$(k).value=pay(m)[k]||"");$("cur").value=S.cur;
  $("commit").replaceChildren(...S.commit.map(c=>{const t=el("input",{type:"checkbox",checked:!!m.paid[c.id],ariaLabel:"Paid"});
   t.onchange=()=>{M().paid[c.id]=t.checked;save()};
   return el("div",{className:"row"},t,field(c,"n","n","Name"),field(c,"a","a","0"),del(()=>S.commit=S.commit.filter(x=>x!==c)))}));
@@ -103,11 +126,11 @@ function render(){
 }
 function year(){
  const Y=d.getFullYear(),now=new Date(),cur=now.getFullYear()+"-"+(now.getMonth()+1),sum=a=>a.reduce((t,x)=>t+x.a,0),c=sum(S.commit),yb=sum(S.yearly)/12,rows=[],by={};
- let inc=0,out=0;
+ let inc=0,out=0,dd=0;
  MO.forEach((n,i)=>{const k=Y+"-"+(i+1),m=S.months[k]||(k==cur&&{inc:S.income,spend:[]});if(!m)return;
-  const got=m.inc+(m.side||0),used=c+yb+sum(m.spend);inc+=got;out+=used;
+  const got=m.inc+(m.side||0)+(pay(m).allow||0),used=c+yb+sum(m.spend)+ded(m);dd+=ded(m);inc+=got;out+=used;
   m.spend.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);rows.push([n,got,used])});
- by["Monthly commitments"]=c*rows.length;by["Yearly bills (set aside)"]=yb*rows.length;
+ by["Tax, KWSP, SOCSO, EIS"]=dd;by["Monthly commitments"]=c*rows.length;by["Yearly bills (set aside)"]=yb*rows.length;
  const kv=(a,b)=>el("div",{className:"kv"},el("span",{textContent:a}),el("b",{textContent:b}));
  const box=(title,...kids)=>el("section",{},el("h2",{textContent:title}),...kids);
  const left=el("div",{textContent:money(inc-out)});left.style.cssText=`font-size:2.4rem;font-weight:800;color:var(--${inc<out?"s":"l"})`;
@@ -118,24 +141,32 @@ function year(){
   box("Yearly bills, full amount",...S.yearly.map(b=>kv(b.n+(b.m?" ("+MO[b.m-1]+")":""),money(b.a))),kv("Total",money(yb*12))));
 }
 function totals(){
- const m=view(),sum=a=>a.reduce((t,x)=>t+x.a,0),c=sum(S.commit),y=sum(S.yearly)/12,s=sum(m.spend),total=m.inc+(m.side||0),left=total-c-y-s;
+ const m=view(),sum=a=>a.reduce((t,x)=>t+x.a,0),c=sum(S.commit),y=sum(S.yearly)/12,s=sum(m.spend),total=m.inc+(m.side||0)+(pay(m).allow||0),dv=ded(m),left=total-c-y-s-dv;
+ $("tp").textContent="Net "+money(total-dv);
+ for(const k of ["tax","kwsp"]){const x=pay(m)[k],v=cut(m,k),show=(id,n)=>{if(document.activeElement!==$(id))$(id).value=n?+n.toFixed(2):""};
+  show(k+"_a",v);show(k+"_p",x&&x.p?x.v:m.inc?v/m.inc*100:0)}
  $("left").textContent=money(left);$("left").style.color=left<0?"var(--s)":"var(--l)";
  $("tc").textContent=money(c);$("ty").textContent=money(y)+"/mo";$("ts").textContent=money(s);
- const parts=[["Commitments",c,"c"],["Yearly set-aside",y,"y"],["Spending",s,"s"],["Left",Math.max(0,left),"l"]],base=Math.max(total,c+y+s)||1;
+ const parts=[["Tax and contributions",dv,"d"],["Commitments",c,"c"],["Yearly set-aside",y,"y"],["Spending",s,"s"],["Left",Math.max(0,left),"l"]],base=Math.max(total,c+y+s+dv)||1;
  $("bar").replaceChildren(...parts.map(p=>{const e=el("span");e.style.cssText=`width:${p[1]/base*100}%;background:var(--${p[2]})`;return e}));
- $("sum").replaceChildren(...parts.slice(0,3).map(p=>{const i=el("i");i.style.background=`var(--${p[2]})`;return el("div",{className:"kv"},el("span",{},i,p[0]),el("b",{textContent:money(p[1])}))}));
+ $("sum").replaceChildren(...parts.slice(0,4).map(p=>{const i=el("i");i.style.background=`var(--${p[2]})`;return el("div",{className:"kv"},el("span",{},i,p[0]),el("b",{textContent:money(p[1])}))}));
  const by={};m.spend.forEach(e=>by[e.c]=(by[e.c]||0)+e.a);
  $("cats").replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const b=el("div",{className:"bar"}),f=el("span");f.style.cssText=`width:${v/s*100}%;background:var(--s)`;b.style.cssText="height:6px;margin:2px 0 8px";b.append(f);
   return el("div",{},el("div",{className:"kv"},el("span",{textContent:n}),el("span",{textContent:money(v)})),b)}));
  document.querySelectorAll("[data-id]").forEach(h=>{const x=S.yearly.find(v=>v.id===h.dataset.id);if(x)h.textContent="Set aside "+money(x.a/12)+" a month"+(x.m==d.getMonth()+1?". Due this month!":"")});
 }
-const step=n=>{yr?d.setFullYear(d.getFullYear()+n):d.setMonth(d.getMonth()+n);render()};
-$("prev").onclick=()=>step(-1);
-$("next").onclick=()=>step(1);
+const step=n=>{document.activeElement.blur();yr?d.setFullYear(d.getFullYear()+n):d.setMonth(d.getMonth()+n);render()};
+let sx=null,sy=0;
+document.addEventListener("touchstart",e=>{sx=null;if($("app").hidden||e.touches.length>1||e.target.closest("input,select,button,label"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",e=>{if(sx===null)return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(x)>60&&Math.abs(x)>1.5*Math.abs(y))step(x<0?1:-1)},{passive:true});
+document.addEventListener("keydown",e=>{if($("app").hidden||e.target.closest("input,select"))return;if(e.key=="ArrowLeft")step(-1);if(e.key=="ArrowRight")step(1)});
 $("tabm").onclick=()=>{yr=false;render()};
 $("taby").onclick=()=>{yr=true;render()};
 $("inc").oninput=e=>{M().inc=S.income=num(e.target.value);save();totals()};
 $("side").oninput=e=>{M().side=num(e.target.value);save();totals()};
+for(const k of ["allow","socso","eis"])$(k).oninput=e=>setPay(k,num(e.target.value));
+for(const k of ["tax","kwsp"]){$(k+"_a").oninput=e=>setPay(k,{v:num(e.target.value),p:false});$(k+"_p").oninput=e=>setPay(k,{v:num(e.target.value),p:true})}
+document.querySelectorAll("details[data-k]").forEach(x=>{const n="open_"+x.dataset.k;try{const v=localStorage.getItem(n);if(v)x.open=v==="1"}catch(e){}x.ontoggle=()=>{try{localStorage.setItem(n,x.open?"1":"0")}catch(e){}}});
 $("cur").oninput=e=>{S.cur=e.target.value;save();render()};
 $("cadd").onclick=()=>{S.commit.push({id:uid(),n:"",a:0});save();render()};
 $("yadd").onclick=()=>{S.yearly.push({id:uid(),n:"",a:0,m:0});save();render()};
@@ -145,7 +176,7 @@ $("sadd").onclick=()=>{const a=num($("sa").value);if(!a){$("sa").focus();return}
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const has=!!get("money_enc"),lm=t=>$("lm").textContent=t;
 function enter(){$("lock").hidden=true;$("app").hidden=false;$("p1").value=$("p2").value="";render()}
-$("msg").hidden=true;$("lock").hidden=false;
+history.scrollRestoration="manual";$("msg").hidden=true;$("lock").hidden=false;scrollTo(0,0);
 $("lt").textContent=has?"Enter password":"Create a password";$("go").textContent=has?"Unlock":"Set password";$("p2").hidden=has;$("wipe").hidden=!has;
 if(!has)lm("At least 6 characters. If you forget it, your records can’t be recovered.");
 $("go").onclick=async()=>{const pw=$("p1").value;
@@ -155,6 +186,12 @@ $("go").onclick=async()=>{const pw=$("p1").value;
    salt=crypto.getRandomValues(new Uint8Array(16));key_=await derive(pw,salt);S=JSON.parse(get("money"))||fresh();save();await chain}
   enter()
  }catch(e){lm(has?"Wrong password.":"Couldn’t set it up. Open the web link in Safari.")}};
+let active=$("p1");
+const pick=i=>{active=i;$("p1").classList.toggle("on",i===$("p1"));$("p2").classList.toggle("on",i===$("p2"))};
+$("p1").onfocus=()=>pick($("p1"));$("p2").onfocus=()=>pick($("p2"));pick(active);
+$("pad").replaceChildren(..."123456789⌫0✓".split("").map(k=>el("button",{type:"button",textContent:k,ariaLabel:k=="⌫"?"Delete":k=="✓"?"Done":k,onclick:()=>{
+ if(k=="⌫")active.value=active.value.slice(0,-1);else if(k!="✓")active.value+=k;else if(!has&&active===$("p1"))pick($("p2"));else $("go").click()}})));
+$("abc").onclick=()=>{const on=$("p1").inputMode=="none";$("p1").inputMode=$("p2").inputMode=on?"text":"none";$("pad").hidden=on;$("abc").textContent=on?"Use number pad":"Use letter keyboard";active.blur();if(on)active.focus()};
 $("p1").onkeydown=$("p2").onkeydown=e=>{if(e.key=="Enter")$("go").click()};
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const r=await unseal(JSON.parse(await f.text()),$("p1").value);if(!r.data.months||!r.data.commit||!r.data.yearly)throw 0;key_=r.k;salt=r.sl;S=r.data;save();await chain;enter()}

@@ -44,7 +44,7 @@ summary h2{justify-content:flex-start;gap:8px}summary h2::before{content:"▸"}d
 .shake{animation:sh .4s;border-color:var(--s)!important}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 #shell{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
-#scroll{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain}
+#scroll{flex:1;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 #tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 #tabs button{flex:1;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--mute)}
 #tabs button.on{color:var(--l)}
@@ -61,7 +61,7 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 <div id="mview"><section><div class="sub">Left this month</div><div id="left"></div><div class="bar" id="bar"></div><div id="sum"></div></section>
 <section><h2 style="--k:var(--d)">Salary</h2><div id="ro"></div><label class="row"><span class="n">Side income (this month)</span><input class="a" id="side" inputmode="decimal" placeholder="0"></label></section>
 <section><h2 style="--k:var(--s)">Spending by type</h2><div id="cats"></div></section></div><div id="yview" hidden></div></div>
-<div id="p_salary" hidden><section><h2 style="--k:var(--d)">Salary for the year</h2><div class="sub" id="from"></div><label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div><div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div><label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label></section></div>
+<div id="p_salary" hidden><section><h2 style="--k:var(--d)">Salary for the year</h2><div class="sub" id="from"></div><label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div><div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div><label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Perkeso SKBBK</span><input class="pc" id="skbbk_p" inputmode="decimal" placeholder="0.75" aria-label="SKBBK percent"><span>%</span><input class="a" id="skbbk_a" inputmode="decimal" placeholder="0" aria-label="SKBBK amount"></div><label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label></section></div>
 <div id="p_exp" hidden><div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2></summary>
 <div class="row"><input class="n" id="sa" inputmode="decimal" placeholder="Amount"><select id="sc"><option>Food</option><option>Petrol and toll</option><option>Groceries</option><option>Shopping</option><option>Family</option><option>Health</option><option>Fun</option><option>Other</option></select></div>
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
@@ -86,8 +86,9 @@ const cp=o=>JSON.parse(JSON.stringify(o||{}));
 const M=()=>S.months[key()]||(S.months[key()]={paid:{},spend:[]});
 const view=()=>S.months[key()]||{paid:{},spend:[]};
 const sal=Y=>{const k=Object.keys(S.years).filter(k=>k<=Y).sort().pop();return k?S.years[k]:{}};
-const cut=(p,k)=>{const x=p[k];return !x?0:x.p?(p.inc||0)*x.v/100:x.v};
-const ded=p=>cut(p,"tax")+cut(p,"kwsp")+(p.socso||0)+(p.eis||0);
+const base_=(p,k)=>k=="skbbk"?Math.min(p.inc||0,6000):p.inc||0;
+const cut=(p,k)=>{const x=p[k];return !x?0:x.p?base_(p,k)*x.v/100:x.v};
+const ded=p=>cut(p,"tax")+cut(p,"kwsp")+cut(p,"skbbk")+(p.socso||0)+(p.eis||0);
 function migrate(){S.years={};const t=k=>{const [a,b]=k.split("-");return a*12+ +b};
  Object.keys(S.months).sort((a,b)=>t(a)-t(b)).forEach(k=>{const m=S.months[k];if(m.inc||m.pay)S.years[k.split("-")[0]]={...cp(m.pay||S.pay),inc:m.inc||S.income}});
  if(S.income||S.pay)S.years[new Date().getFullYear()]={...cp(S.pay),inc:S.income}}
@@ -153,8 +154,8 @@ function totals(){
  $("left").textContent=money(left);$("left").style.color=left<0?"var(--s)":"var(--l)";
  $("tc").textContent=money(c);$("ty").textContent=money(y)+"/mo";$("ts").textContent=money(s);
  const kv=(a,b)=>el("div",{className:"kv"},el("span",{textContent:a}),el("b",{textContent:b}));
- $("ro").replaceChildren(...[["Salary",inc],["Company allowance",p.allow||0],["Income tax",-cut(p,"tax")],["KWSP",-cut(p,"kwsp")],["SOCSO",-(p.socso||0)],["EIS",-(p.eis||0)],["Net salary",inc+(p.allow||0)-dv]].map(([a,v])=>kv(a,money(v||0))));
- for(const k of ["tax","kwsp"]){const x=p[k],v=cut(p,k),show=(id,n)=>{if(document.activeElement!==$(id))$(id).value=n?+n.toFixed(2):""};show(k+"_a",v);show(k+"_p",x&&x.p?x.v:inc?v/inc*100:0)}
+ $("ro").replaceChildren(...[["Salary",inc],["Company allowance",p.allow||0],["Income tax",-cut(p,"tax")],["KWSP",-cut(p,"kwsp")],["SOCSO",-(p.socso||0)],["SKBBK",-cut(p,"skbbk")],["EIS",-(p.eis||0)],["Net salary",inc+(p.allow||0)-dv]].map(([a,v])=>kv(a,money(v||0))));
+ for(const k of ["tax","kwsp","skbbk"]){const x=p[k],v=cut(p,k),b_=base_(p,k),show=(id,n)=>{if(document.activeElement!==$(id))$(id).value=n?+n.toFixed(2):""};show(k+"_a",v);show(k+"_p",x&&x.p?x.v:b_?v/b_*100:0)}
  const parts=[["Tax and contributions",dv,"d"],["Commitments",c,"c"],["Yearly set-aside",y,"y"],["Spending",s,"s"],["Left",Math.max(0,left),"l"]],base=Math.max(total,c+y+s+dv)||1;
  $("bar").replaceChildren(...parts.map(q=>{const e=el("span");e.style.cssText=`width:${q[1]/base*100}%;background:var(--${q[2]})`;return e}));
  $("sum").replaceChildren(...parts.slice(0,4).map(q=>{const i=el("i");i.style.background=`var(--${q[2]})`;return el("div",{className:"kv"},el("span",{},i,q[0]),el("b",{textContent:money(q[1])}))}));
@@ -162,15 +163,25 @@ function totals(){
  $("cats").replaceChildren(...(list.length?list.map(([n,v])=>kv(n,money(v))):[el("div",{className:"sub",textContent:"Nothing yet. Add it in Expenses."})]));
  document.querySelectorAll("[data-id]").forEach(h=>{const x=S.yearly.find(v=>v.id===h.dataset.id);if(x)h.textContent="Set aside "+money(x.a/12)+" a month"+(x.m==d.getMonth()+1?". Due this month!":"")});
 }
-const step=n=>{if(page=="set")return;document.activeElement.blur();page=="salary"||(page=="home"&&yr)?d.setFullYear(d.getFullYear()+n):d.setMonth(d.getMonth()+n);render()};
-let sx=null,sy=0;
-document.addEventListener("touchstart",e=>{sx=null;if($("app").hidden||e.touches.length>1||e.target.closest("input,select,button,label,summary"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener("touchend",e=>{if(sx===null)return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(x)>60&&Math.abs(x)>1.5*Math.abs(y))step(x<0?1:-1)},{passive:true});
+let sliding=false,sx=null,sy=0,t0=0,sideways=null;
+const pg=()=>$("p_"+page);
+function step(n,from=0){if(page=="set"||sliding)return;sliding=true;document.activeElement.blur();
+ pg().animate([{transform:`translateX(${from}px)`},{transform:`translateX(${-n*100}%)`,opacity:0}],{duration:170,easing:"ease-in"}).finished.then(()=>{
+  page=="salary"||(page=="home"&&yr)?d.setFullYear(d.getFullYear()+n):d.setMonth(d.getMonth()+n);render();
+  pg().animate([{transform:`translateX(${n*100}%)`,opacity:0},{transform:"none",opacity:1}],{duration:280,easing:"ease-out"});sliding=false})}
+document.addEventListener("touchstart",e=>{sx=null;const t=e.target;if($("app").hidden||page=="set"||sliding||e.touches.length>1||t.closest("#tabs")||(t===document.activeElement&&t.matches("input")))return;
+ sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now();sideways=null},{passive:true});
+document.addEventListener("touchmove",e=>{if(sx===null)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+ if(sideways===null&&Math.hypot(x,y)>10)sideways=Math.abs(x)>1.5*Math.abs(y)&&Date.now()-t0<1000;
+ if(sideways){e.preventDefault();pg().style.transform=`translateX(${x}px)`}},{passive:false});
+function release(e){if(sx===null)return;const x=e.changedTouches[0].clientX-sx;sx=null;if(!sideways)return;pg().style.transform="";
+ if(e.type=="touchend"&&Math.abs(x)>60)step(x<0?1:-1,x);else pg().animate([{transform:`translateX(${x}px)`},{transform:"none"}],{duration:200})}
+document.addEventListener("touchend",release);document.addEventListener("touchcancel",release);
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.activeElement.blur();page=b.dataset.p;render();$("scroll").scrollTop=0});
 $("tabm").onclick=()=>{yr=false;render()};$("taby").onclick=()=>{yr=true;render()};
 $("side").oninput=e=>{M().side=num(e.target.value);save();totals()};
 for(const k of ["inc","allow","socso","eis"])$(k).oninput=e=>setSal(k,num(e.target.value));
-for(const k of ["tax","kwsp"]){$(k+"_a").oninput=e=>setSal(k,{v:num(e.target.value),p:false});$(k+"_p").oninput=e=>setSal(k,{v:num(e.target.value),p:true})}
+for(const k of ["tax","kwsp","skbbk"]){$(k+"_a").oninput=e=>setSal(k,{v:num(e.target.value),p:false});$(k+"_p").oninput=e=>setSal(k,{v:num(e.target.value),p:true})}
 document.querySelectorAll("details[data-k]").forEach(x=>{const n="open_"+x.dataset.k;try{const v=localStorage.getItem(n);if(v)x.open=v==="1"}catch(e){}x.ontoggle=()=>{try{localStorage.setItem(n,x.open?"1":"0")}catch(e){}}});
 $("cur").oninput=e=>{S.cur=e.target.value;save();totals()};
 $("cadd").onclick=()=>{S.commit.push({id:uid(),n:"",a:0});save();render()};

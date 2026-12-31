@@ -7,9 +7,9 @@
 <meta name="claude:search" content="A monthly expense tracker and budget. Enter income, monthly commitments, yearly bills such as insurance and car maintenance, and daily spending to see where money goes and how much is left.">
 <meta name="apple-mobile-web-app-title" content="My Money">
 <style>
-:root{color-scheme:light;--bg:#eaf2ef;--card:#fff;--ink:#12302b;--mute:#5a716c;--line:#d5e2de;--c:#2f6f9f;--y:#b97c0c;--s:#c2456b;--l:#1c8a5e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1c19;--card:#172a26;--ink:#e7f2ee;--mute:#9bb5ae;--line:#2b443e;--c:#6fb0df;--y:#e5ac43;--s:#ee7d9f;--l:#4cc793}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1c19;--card:#172a26;--ink:#e7f2ee;--mute:#9bb5ae;--line:#2b443e;--c:#6fb0df;--y:#e5ac43;--s:#ee7d9f;--l:#4cc793}
+:root{color-scheme:light;--bg:#eaf2ef;--card:#fff;--ink:#12302b;--mute:#5a716c;--line:#8aa69e;--c:#2f6f9f;--y:#b97c0c;--s:#c2456b;--l:#1c8a5e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1c19;--card:#172a26;--ink:#e7f2ee;--mute:#9bb5ae;--line:#557a70;--c:#6fb0df;--y:#e5ac43;--s:#ee7d9f;--l:#4cc793}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1c19;--card:#172a26;--ink:#e7f2ee;--mute:#9bb5ae;--line:#557a70;--c:#6fb0df;--y:#e5ac43;--s:#ee7d9f;--l:#4cc793}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
 main{max-width:30rem;margin:auto;padding:16px}
@@ -62,6 +62,8 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 section,details,.ghost{border-radius:24px;border:1px solid rgba(0,0,0,.4);
 box-shadow:inset 0 3px 2px -1px rgba(255,255,255,.55),inset 3px 0 3px -2px rgba(255,255,255,.4),inset 0 -6px 7px -3px rgba(0,0,0,.3),inset -4px 0 5px -3px rgba(0,0,0,.22),0 4px 8px rgba(0,0,0,.22)}
 *{-webkit-tap-highlight-color:transparent}
+#commit>.row,#yearly>div,#p_salary .row,#ro>.kv,#sum>.kv,#cats>.kv,#yview .kv{border-top:1px solid var(--line);padding-top:8px;padding-bottom:2px}
+#yearly>div{margin-top:8px}#spend>.item{border-top-width:1px}
 </style></head><body><div id="shell"><main id="scroll">
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
 <div id="lock" hidden><div id="center">
@@ -83,7 +85,7 @@ box-shadow:inset 0 3px 2px -1px rgba(255,255,255,.55),inset 3px 0 3px -2px rgba(
 <div class="sub">Ticked items are counted. Untick to leave one out.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
 <details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary><button type="button" class="cp" data-copy="yearly">Copy last month</button>
 <div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details></div></div>
-<div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><label class="row"><span class="n">Background colour</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><label class="row"><span class="n">Section box colour</span><input type="color" id="cardc" value="#ffffff" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colours</button><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p><p class="sub" id="ver" style="text-align:center"></p></section></div>
+<div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><button type="button" class="add" id="colbtn" aria-expanded="false">Colours ▸</button><div id="colours" hidden><label class="row"><span class="n">Background</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><label class="row"><span class="n">Section box</span><input type="color" id="cardc" value="#ffffff" style="width:4rem;height:2.5rem;padding:2px"></label><label class="row"><span class="n">Lines</span><input type="color" id="linec" value="#8aa69e" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colours</button></div><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p><p class="sub" id="ver" style="text-align:center"></p></section></div>
 </div>
 </main><nav id="tabs"><button data-p="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg><span>Home</span></button><button data-p="salary"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h4"/></svg><span>Salary</span></button><button data-p="exp"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Expenses</span></button><button data-p="set"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Settings</span></button></nav></div>
 <script>
@@ -311,8 +313,8 @@ $("backup").onclick=async()=>{await chain;const name="my-money-backup-"+new Date
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
  const a=el("a",{href:URL.createObjectURL(f),download:name});document.body.append(a);a.click();a.remove()};
 let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(away&&!$("app").hidden&&Date.now()-away>60000)location.reload()});
-const TOK=["card","ink","mute","line","c","y","s","l","d"],LIGHT="#fff #12302b #5a716c #d5e2de #2f6f9f #b97c0c #c2456b #1c8a5e #7a5bb5".split(" "),DARK="#172a26 #e7f2ee #9bb5ae #2b443e #6fb0df #e5ac43 #ee7d9f #4cc793 #ab90e3".split(" ");
-function paint(){const root=document.documentElement,st=root.style,ok=h=>/^#[0-9a-f]{6}$/i.test(h||""),bg=get("bg"),card=get("card");
+const TOK=["card","ink","mute","line","c","y","s","l","d"],LIGHT="#fff #12302b #5a716c #8aa69e #2f6f9f #b97c0c #c2456b #1c8a5e #7a5bb5".split(" "),DARK="#172a26 #e7f2ee #9bb5ae #557a70 #6fb0df #e5ac43 #ee7d9f #4cc793 #ab90e3".split(" ");
+function paint(){const root=document.documentElement,st=root.style,ok=h=>/^#[0-9a-f]{6}$/i.test(h||""),bg=get("bg"),card=get("card"),line=get("line");
  const dark=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return(r*299+g*587+b*114)/1000<130};
  const tokens=h=>{TOK.forEach((t,i)=>st.setProperty("--"+t,(dark(h)?DARK:LIGHT)[i]));st.colorScheme=dark(h)?"dark":"light"};
  ["bg","onbg",...TOK].forEach(t=>st.removeProperty("--"+t));st.colorScheme="";
@@ -320,14 +322,16 @@ function paint(){const root=document.documentElement,st=root.style,ok=h=>/^#[0-9
  if(ok(card)){tokens(card);st.setProperty("--card",card);
   const [r,g,b]=[1,3,5].map(i=>parseInt(card.slice(i,i+2),16)),lum=(r*299+g*587+b*114)/1000;
   if(lum>80&&lum<190){const dk=dark(card);st.setProperty("--mute",dk?"#e7f2ee":"#12302b");st.setProperty("--l",dk?"#c4f7de":"#073d28");st.setProperty("--s",dk?"#ffd3df":"#6d0f2d")}}
- if(ok(bg)||ok(card)){const under=ok(bg)?bg:getComputedStyle(root).getPropertyValue("--bg").trim();if(ok(under))st.setProperty("--onbg",dark(under)?DARK[1]:LIGHT[1])}}
+ if(ok(bg)||ok(card)){const under=ok(bg)?bg:getComputedStyle(root).getPropertyValue("--bg").trim();if(ok(under))st.setProperty("--onbg",dark(under)?DARK[1]:LIGHT[1])} if(ok(line))st.setProperty("--line",line);
+}
 const pickColour=(id,k)=>{if(get(k))$(id).value=get(k);$(id).oninput=e=>{try{localStorage.setItem(k,e.target.value)}catch(x){}paint()}};
-pickColour("bgc","bg");pickColour("cardc","card");paint();
-$("bgr").onclick=()=>{try{localStorage.removeItem("bg");localStorage.removeItem("card")}catch(x){}$("bgc").value="#eaf2ef";$("cardc").value="#ffffff";paint()};
+pickColour("bgc","bg");pickColour("cardc","card");pickColour("linec","line");paint();
+$("bgr").onclick=()=>{try{localStorage.removeItem("bg");localStorage.removeItem("card");localStorage.removeItem("line")}catch(x){}$("bgc").value="#eaf2ef";$("cardc").value="#ffffff";$("linec").value="#8aa69e";paint()};
+$("colbtn").onclick=()=>{const c=$("colours");c.hidden=!c.hidden;$("colbtn").textContent="Colours "+(c.hidden?"▸":"▾");$("colbtn").setAttribute("aria-expanded",!c.hidden)};
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="1.3",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="1.4",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);

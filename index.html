@@ -72,7 +72,7 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
 <div id="cats"></div><div id="spend"></div></details>
 <details data-k="commit" open><summary><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2></summary><button type="button" class="cp" data-copy="commit">Copy last month</button>
-<div class="sub">Tick each one after you pay it.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
+<div class="sub">Ticked items are counted. Untick to leave one out.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
 <details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary><button type="button" class="cp" data-copy="yearly">Copy last month</button>
 <div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details></div></div>
 <div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><label class="row"><span class="n">Background colour</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colour</button><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p></section></div>
@@ -91,7 +91,7 @@ const cp=o=>JSON.parse(JSON.stringify(o||{}));
 const idx=k=>{const [a,b]=k.split("-");return a*12+ +b};
 const inherit=(kind,k=key())=>{const b=Object.keys(S.months).filter(x=>S.months[x][kind]&&idx(x)<=idx(k)).sort((a,b)=>idx(a)-idx(b)).pop();return b?S.months[b][kind]:S[kind=="c"?"commit":"yearly"]};
 const M=()=>{const m=S.months[key()]||(S.months[key()]={paid:{},spend:[]});m.amt=m.amt||{};m.c=m.c||cp(inherit("c"));m.y=m.y||cp(inherit("y"));return m};
-const commitSum=m=>(m.c||[]).reduce((t,c)=>t+((m.amt||{})[c.id]||0),0);
+const commitSum=m=>(m.c||[]).reduce((t,c)=>t+((m.off||{})[c.id]?0:(m.amt||{})[c.id]||0),0);
 function ownLists(){const n=new Date(),cur=n.getFullYear()+"-"+(n.getMonth()+1);if(!S.months[cur])S.months[cur]={paid:{},spend:[],amt:{}};
  Object.values(S.months).forEach(m=>{m.c=m.c||S.commit.map(x=>({id:x.id,n:x.n}));m.y=m.y||cp(S.yearly)});S.pm2=1;save()}
 function edit(kind,id,prop,cls,ph){const item=view()[kind].find(x=>x.id===id),i=el("input",{className:cls,placeholder:ph,value:item[prop]||""});
@@ -138,9 +138,9 @@ function render(){
  $("side").value=m.side||"";$("cur").value=S.cur;
  for(const k of ["inc","allow","socso","eis"])$(k).value=p[k]||"";
  $("from").textContent=S.years[Y]?"Applies to every month of "+Y+".":Object.keys(p).length?"Carried from an earlier year. Type to set "+Y+".":"Enter your salary for "+Y+".";
- $("commit").replaceChildren(...m.c.map(c=>{const t=el("input",{type:"checkbox",checked:!!m.paid[c.id],ariaLabel:"Paid"});
-  t.onchange=()=>{M().paid[c.id]=t.checked;save()};
-  return el("div",{className:"row"},t,edit("c",c.id,"n","n","Name"),amtField(c),drop("c",c.id))}));
+ $("commit").replaceChildren(...m.c.map(c=>{const off=!!(m.off||{})[c.id],t=el("input",{type:"checkbox",checked:!off,ariaLabel:"Count this"});
+  t.onchange=()=>{const x=M();x.off={...x.off,[c.id]:!t.checked};save();t.parentNode.style.opacity=t.checked?"":".5";totals()};
+  const r=el("div",{className:"row"},t,edit("c",c.id,"n","n","Name"),amtField(c),drop("c",c.id));if(off)r.style.opacity=".5";return r}));
  $("yearly").replaceChildren(...m.y.map(y=>{const s=el("select",{ariaLabel:"Due month"},el("option",{value:0,textContent:"Due?"}),...MO.map((n,i)=>el("option",{value:i+1,textContent:n})));
   s.value=y.m;s.onchange=()=>{M().y.find(x=>x.id===y.id).m=+s.value;save();totals()};
   const h=el("div",{className:"sub"});h.dataset.id=y.id;
@@ -308,7 +308,7 @@ $("bgr").onclick=()=>{paint();try{localStorage.removeItem("bg")}catch(x){}};
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="2026-12-31.1",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="2026-12-31.2",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);

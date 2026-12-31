@@ -64,9 +64,9 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 <div class="nav" style="justify-content:center"><span id="month"></span></div><div class="sub" id="hint" style="text-align:center">Swipe left or right to change</div>
 <div id="p_home"><div class="row"><button class="n" id="tabm">Month</button><button class="n" id="taby">Year</button></div>
 <div id="mview"><section><div class="sub">Left this month</div><div id="left"></div><div class="bar" id="bar"></div><div id="sum"></div></section>
-<section><h2 style="--k:var(--d)">Salary</h2><div id="ro"></div><label class="row"><span class="n">Side income (this month)</span><input class="a" id="side" inputmode="decimal" placeholder="0"></label></section>
+<section><h2 style="--k:var(--d)">Income</h2><div id="ro"></div></section>
 <section><h2 style="--k:var(--s)">Spending by type</h2><div id="cats"></div></section></div><div id="yview" hidden></div></div>
-<div id="p_salary" hidden><section><h2 style="--k:var(--d)">Salary for the year</h2><div class="sub" id="from"></div><label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div><div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div><label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Perkeso SKBBK</span><input class="pc" id="skbbk_p" inputmode="decimal" placeholder="0.75" aria-label="SKBBK percent"><span>%</span><input class="a" id="skbbk_a" inputmode="decimal" placeholder="0" aria-label="SKBBK amount"></div><label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label></section></div>
+<div id="p_salary" hidden><section><h2 style="--k:var(--d)">Salary for the year</h2><div class="sub" id="from"></div><label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div><div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div><label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Perkeso SKBBK</span><input class="pc" id="skbbk_p" inputmode="decimal" placeholder="0.75" aria-label="SKBBK percent"><span>%</span><input class="a" id="skbbk_a" inputmode="decimal" placeholder="0" aria-label="SKBBK amount"></div><label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label></section><details data-k="side" open><summary><h2 style="--k:var(--l)">Side income <span id="tside"></span></h2></summary><div class="sub">Enter it month by month.</div><label class="row"><span class="n">Jan</span><input class="a" id="side0" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Feb</span><input class="a" id="side1" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Mar</span><input class="a" id="side2" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Apr</span><input class="a" id="side3" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">May</span><input class="a" id="side4" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Jun</span><input class="a" id="side5" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Jul</span><input class="a" id="side6" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Aug</span><input class="a" id="side7" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Sep</span><input class="a" id="side8" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Oct</span><input class="a" id="side9" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Nov</span><input class="a" id="side10" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Dec</span><input class="a" id="side11" inputmode="decimal" placeholder="0"></label></details></div>
 <div id="p_exp" hidden><div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2></summary><button type="button" class="cp" data-copy="spend">Copy last month</button>
 <div class="row"><input class="n" id="sa" inputmode="decimal" placeholder="Amount"><select id="sc"><option>Food</option><option>Petrol and toll</option><option>Groceries</option><option>Shopping</option><option>Family</option><option>Health</option><option>Fun</option><option>Other</option></select></div>
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
@@ -112,6 +112,7 @@ function migrate(){S.years={};const t=k=>{const [a,b]=k.split("-");return a*12+ 
  Object.keys(S.months).sort((a,b)=>t(a)-t(b)).forEach(k=>{const m=S.months[k];if(m.inc||m.pay)S.years[k.split("-")[0]]={...cp(m.pay||S.pay),inc:m.inc||S.income}});
  if(S.income||S.pay)S.years[new Date().getFullYear()]={...cp(S.pay),inc:S.income}}
 function setSal(k,v){const Y=yS;S.years[Y]={...cp(sal(Y)),[k]:v};save();totals()}
+const ICON={"Food":"🍜","Petrol and toll":"⛽","Groceries":"🛒","Shopping":"🛍️","Family":"👪","Health":"💊","Fun":"🎬","Other":"📦"};
 let page="home",yS=new Date().getFullYear();
 const money=v=>(v<0?"-":"")+S.cur+" "+Math.abs(v).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
 function el(t,p={},...kids){const e=Object.assign(document.createElement(t),p);e.append(...kids);return e}
@@ -135,7 +136,7 @@ function render(){
  $("month").textContent=(yearly?"":MO[d.getMonth()]+" ")+(page=="salary"?yS:d.getFullYear());$("month").parentNode.hidden=$("hint").hidden=page=="set";
  ["home","salary","exp","set"].forEach(k=>$("p_"+k).hidden=k!=page);
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p==page));
- $("side").value=m.side||"";$("cur").value=S.cur;
+ for(let i=0;i<12;i++)$("side"+i).value=(S.months[yS+"-"+(i+1)]||{}).side||"";$("cur").value=S.cur;
  for(const k of ["inc","allow","socso","eis"])$(k).value=p[k]||"";
  $("from").textContent=S.years[Y]?"Applies to every month of "+Y+".":Object.keys(p).length?"Carried from an earlier year. Type to set "+Y+".":"Enter your salary for "+Y+".";
  $("commit").replaceChildren(...m.c.map(c=>{const off=!!(m.off||{})[c.id],t=el("input",{type:"checkbox",checked:!off,ariaLabel:"Count this"});
@@ -177,13 +178,14 @@ function totals(){
  $("left").textContent=money(left);$("left").style.color=left<0?"var(--s)":"var(--l)";
  $("tc").textContent=money(c);$("ty").textContent=money(y)+"/mo";$("ts").textContent=money(s);
  const kv=(a,b)=>el("div",{className:"kv"},el("span",{textContent:a}),el("b",{textContent:b}));
- $("ro").replaceChildren(...[["Salary",inc],["Company allowance",p.allow||0],["Income tax",-cut(p,"tax")],["KWSP",-cut(p,"kwsp")],["SOCSO",-(p.socso||0)],["SKBBK",-cut(p,"skbbk")],["EIS",-(p.eis||0)],["Net salary",inc+(p.allow||0)-dv]].map(([a,v])=>kv(a,money(v||0))));
+ $("ro").replaceChildren(...[["Salary",inc],["Company allowance",p.allow||0],["Income tax",-cut(p,"tax")],["KWSP",-cut(p,"kwsp")],["SOCSO",-(p.socso||0)],["SKBBK",-cut(p,"skbbk")],["EIS",-(p.eis||0)],["Net salary",inc+(p.allow||0)-dv],["Side income",m.side||0]].map(([a,v])=>kv(a,money(v||0))));
  for(const k of ["tax","kwsp","skbbk"]){const q=sal(yS),x=q[k],v=cut(q,k),b_=base_(q,k),show=(id,n)=>{if(document.activeElement!==$(id))$(id).value=n?+n.toFixed(2):""};show(k+"_a",v);show(k+"_p",x&&x.p?x.v:b_?v/b_*100:0)}
  const parts=[["Tax and contributions",dv,"d"],["Commitments",c,"c"],["Yearly set-aside",y,"y"],["Spending",s,"s"],["Left",Math.max(0,left),"l"]],base=Math.max(total,c+y+s+dv)||1;
  $("bar").replaceChildren(...parts.map(q=>{const e=el("span");e.style.cssText=`width:${q[1]/base*100}%;background:var(--${q[2]})`;return e}));
  $("sum").replaceChildren(...parts.slice(0,4).map(q=>{const i=el("i");i.style.background=`var(--${q[2]})`;return el("div",{className:"kv"},el("span",{},i,q[0]),el("b",{textContent:money(q[1])}))}));
  const by={};m.spend.forEach(e=>by[e.c]=(by[e.c]||0)+e.a);const list=Object.entries(by).sort((a,b)=>b[1]-a[1]);
- $("cats").replaceChildren(...(list.length?list.map(([n,v])=>kv(n,money(v))):[el("div",{className:"sub",textContent:"Nothing yet. Add it in Expenses."})]));
+ $("cats").replaceChildren(...(list.length?list.map(([n,v])=>kv((ICON[n]||"📦")+"  "+n,money(v))):[el("div",{className:"sub",textContent:"Nothing yet. Add it in Expenses."})]));
+ $("tside").textContent=money(MO.reduce((t,_,i)=>t+((S.months[yS+"-"+(i+1)]||{}).side||0),0));
  fmt();
  document.querySelectorAll("[data-id]").forEach(h=>{const x=m.y.find(v=>v.id===h.dataset.id);if(x)h.textContent="Set aside "+money(x.a/12)+" a month"+(x.m==d.getMonth()+1?". Due this month!":"")});
 }
@@ -203,7 +205,8 @@ function release(e){if(sx===null)return;const x=e.changedTouches[0].clientX-sx;s
 document.addEventListener("touchend",release);document.addEventListener("touchcancel",release);
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.activeElement.blur();page=b.dataset.p;render();$("scroll").scrollTop=0});
 $("tabm").onclick=()=>{yr=false;render()};$("taby").onclick=()=>{yr=true;render()};
-$("side").oninput=e=>{M().side=num(e.target.value);save();totals()};
+for(let i=0;i<12;i++)$("side"+i).oninput=e=>{const k=yS+"-"+(i+1),v=num(e.target.value);if(!v&&!S.months[k])return;
+ const m=S.months[k]||(S.months[k]={paid:{},spend:[]});m.amt=m.amt||{};m.c=m.c||cp(inherit("c",k));m.y=m.y||cp(inherit("y",k));m.side=v;save();totals()};
 for(const k of ["inc","allow","socso","eis"])$(k).oninput=e=>setSal(k,num(e.target.value));
 for(const k of ["tax","kwsp","skbbk"]){$(k+"_a").oninput=e=>setSal(k,{v:num(e.target.value),p:false});$(k+"_p").oninput=e=>setSal(k,{v:num(e.target.value),p:true})}
 document.querySelectorAll("details[data-k]").forEach(x=>{const n="open_"+x.dataset.k;try{const v=localStorage.getItem(n);if(v)x.open=v==="1"}catch(e){}x.ontoggle=()=>{try{localStorage.setItem(n,x.open?"1":"0")}catch(e){}}});
@@ -308,7 +311,7 @@ $("bgr").onclick=()=>{paint();try{localStorage.removeItem("bg")}catch(x){}};
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="2026-12-31.2",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="2026-12-31.3",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);
@@ -318,4 +321,8 @@ $("scroll").addEventListener("touchstart",e=>{py=null;if($("app").hidden||$("scr
 const pulled=e=>{const y=e.changedTouches[0].clientY-py;return y>Math.abs(e.changedTouches[0].clientX-px)*1.5&&!document.querySelector(".ghost")?y:0};
 $("scroll").addEventListener("touchmove",e=>{if(py===null||Date.now()-pt>1500)return;const y=pulled(e);if(y>20){ptr.hidden=false;ptr.textContent=y>90?"Release to refresh":"Pull down to refresh"}},{passive:true});
 $("scroll").addEventListener("touchend",e=>{if(py===null)return;const y=pulled(e),quick=Date.now()-pt<1500;py=null;if(y>90&&quick)refresh();else if(ptr.textContent!="Up to date ✓")ptr.hidden=true});
+const box_='#app input[inputmode=decimal]:not(#sa)';
+document.addEventListener("focusin",e=>{const i=e.target;if(!i.matches(box_))return;delete i.dataset.typed;if(!i.value)return;i.dataset.old=i.value;i.dataset.ph=i.placeholder;i.placeholder=i.value;i.value=""});
+document.addEventListener("input",e=>{e.target.dataset.typed=1},true);
+document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset.old===undefined)return;if(!i.dataset.typed)i.value=i.dataset.old;i.placeholder=i.dataset.ph;delete i.dataset.old;delete i.dataset.ph});
 </script></body></html>

@@ -60,7 +60,7 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 <section><h2 id="lt"></h2><div id="err" role="alert" aria-label="Wrong PIN" hidden>⚠️</div><input class="add pw" type="password" inputmode="none" id="p1" placeholder="PIN" aria-label="PIN"><input class="add pw" type="password" inputmode="none" id="p2" placeholder="Type it again" aria-label="Type password again"><div id="pad"></div><button class="add x" id="abc">Use letter keyboard</button><p class="sub" id="lm"></p></section></div>
 <section id="rs"><div class="sub">Restore a backup: choose the file, then type its PIN. It replaces the records on this phone.</div><input class="add" type="file" id="file"></section>
 <button class="add" id="wipe">Forgot PIN? Erase and start again</button></div>
-<div id="app" hidden>
+<div id="app" hidden><div id="ptr" class="sub" style="text-align:center" hidden></div>
 <div class="nav" style="justify-content:center"><span id="month"></span></div><div class="sub" id="hint" style="text-align:center">Swipe left or right to change</div>
 <div id="p_home"><div class="row"><button class="n" id="tabm">Month</button><button class="n" id="taby">Year</button></div>
 <div id="mview"><section><div class="sub">Left this month</div><div id="left"></div><div class="bar" id="bar"></div><div id="sum"></div></section>
@@ -124,8 +124,8 @@ async function persist(){try{const iv=crypto.getRandomValues(new Uint8Array(12))
  catch(e){$("status").textContent="Not saved. Make a backup now."}}
 function save(){chain=chain.then(persist)}
 async function unseal(box,pw){const sl=unb(box.salt),k=await derive(pw,sl),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(box.iv)},k,unb(box.data));return{k,sl,data:JSON.parse(new TextDecoder().decode(out))}}
-function del(fn){const b=el("button",{className:"x",textContent:"✕",ariaLabel:"Delete"});
- b.onclick=()=>{if(b.dataset.sure){fn();save();render()}else{b.dataset.sure=1;b.textContent="Delete?";setTimeout(()=>{delete b.dataset.sure;b.textContent="✕"},3000)}};return b}
+function del(fn){const b=el("button",{type:"button",className:"x",textContent:"✕",ariaLabel:"Delete"});
+ b.onclick=()=>{if(confirm("Remove this item? The totals will update.")){fn();save();render()}};return b}
 function field(item,prop,cls,ph){const i=el("input",{className:cls,placeholder:ph,value:item[prop]||""});
  if(prop=="a")i.inputMode="decimal";
  i.oninput=()=>{item[prop]=prop=="a"?num(i.value):i.value;save();totals()};return i}
@@ -308,4 +308,14 @@ $("bgr").onclick=()=>{paint();try{localStorage.removeItem("bg")}catch(x){}};
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
+const VER="2026-12-31.1",ptr=$("ptr");let py=null,px=0,pt=0;
+async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
+ try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
+ render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);
+ try{const t=await(await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text(),m=t.match(/const VER="([^"]+)"/);
+  if(m&&m[1]!==VER&&confirm("A new version of the app is ready. Update now? You’ll enter your PIN again."))location.replace(location.pathname+"?v="+Date.now())}catch(e){}}
+$("scroll").addEventListener("touchstart",e=>{py=null;if($("app").hidden||$("scroll").scrollTop>0||e.touches.length>1||e.target===document.activeElement&&e.target.matches("input"))return;px=e.touches[0].clientX;py=e.touches[0].clientY;pt=Date.now()},{passive:true});
+const pulled=e=>{const y=e.changedTouches[0].clientY-py;return y>Math.abs(e.changedTouches[0].clientX-px)*1.5&&!document.querySelector(".ghost")?y:0};
+$("scroll").addEventListener("touchmove",e=>{if(py===null||Date.now()-pt>1500)return;const y=pulled(e);if(y>20){ptr.hidden=false;ptr.textContent=y>90?"Release to refresh":"Pull down to refresh"}},{passive:true});
+$("scroll").addEventListener("touchend",e=>{if(py===null)return;const y=pulled(e),quick=Date.now()-pt<1500;py=null;if(y>90&&quick)refresh();else if(ptr.textContent!="Up to date ✓")ptr.hidden=true});
 </script></body></html>

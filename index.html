@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Money</title>
+<link rel="apple-touch-icon" id="appicon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAD1BMVEX////P6NzywU4cil4SMCt5IAjKAAABp0lEQVR42u3b3W2DMBQFYGN3gHaCWJ0Aif1HQPIEkTMBLIDpayoMHF/fNLg6PCQPkT7dHF/b/IhuMK86rCFNmjRp0qRJkyZNmjRp0k/Hx+4vd6QwL6kakU2KAjphfzoJ6AgGGovphI5VulLzRRiInI2kW1r5wGMZjRkKqh7L+DHA9FhcegDpRRALRmdLOM0EooNoOMN7+3oRNiFAB2GRAQxkhsUZD2QRT0uw6hUF1/Llaa7OY0uHorLXg3Hc7esJkmfRojrpTxnujaRJN3b2tL1kfChVnbkYvenQ2cvcSYX2wL5gNQd/VaA9sp1dra8ttL9frWoPnTtUXctYf3RHxtbJ5vs1tD8Ox9YOk21svfYn7cINrAk6/vpqper09KlddTzMo4pO8fBedNWimu7qWe+H8HnhDtntiu7SfR2BqIV0AvKQBhLPi5bS2QcyXzqzMWM/tGbjdiY6bmCkSbdC92Kq/5+BOKnk3tohvdIoZminlMcfd0ivk0eOdhJ7wPraaSS9k3XxCwHZP9rlmbJnjnmj4ysLpEmTJk2aNGnSpEmTJk2aNH78AE9PT+/w4mliAAAAAElFTkSuQmCC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A monthly expense tracker and budget. Enter income, monthly commitments, yearly bills such as insurance and car maintenance, and daily spending to see where money goes and how much is left.">
 <meta name="apple-mobile-web-app-title" content="My Money">
@@ -54,6 +55,9 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 #pad button{width:72px;height:72px;border-radius:50%;justify-self:center;padding:0;background:var(--bg)}
 *{touch-action:manipulation}
 .item{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+#pad button{transition:transform .12s}#pad button.hit{transform:scale(1.22);background:var(--card);border-color:var(--l)}
+#toast{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px #0005;white-space:nowrap}
+#toast img{width:36px;height:36px;border-radius:9px}
 </style></head><body><div id="shell"><main id="scroll">
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
 <div id="lock" hidden><div id="center">
@@ -75,7 +79,7 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 <div class="sub">Ticked items are counted. Untick to leave one out.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
 <details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary><button type="button" class="cp" data-copy="yearly">Copy last month</button>
 <div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details></div></div>
-<div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><label class="row"><span class="n">Background colour</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colour</button><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p></section></div>
+<div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><label class="row"><span class="n">Background colour</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colour</button><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p><p class="sub" id="ver" style="text-align:center"></p></section></div>
 </div>
 </main><nav id="tabs"><button data-p="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg><span>Home</span></button><button data-p="salary"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h4"/></svg><span>Salary</span></button><button data-p="exp"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Expenses</span></button><button data-p="set"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Settings</span></button></nav></div>
 <script>
@@ -311,7 +315,7 @@ $("bgr").onclick=()=>{paint();try{localStorage.removeItem("bg")}catch(x){}};
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="2026-12-31.3",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="1.1",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);
@@ -325,4 +329,8 @@ const box_='#app input[inputmode=decimal]:not(#sa)';
 document.addEventListener("focusin",e=>{const i=e.target;if(!i.matches(box_))return;delete i.dataset.typed;if(!i.value)return;i.dataset.old=i.value;i.dataset.ph=i.placeholder;i.placeholder=i.value;i.value=""});
 document.addEventListener("input",e=>{e.target.dataset.typed=1},true);
 document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset.old===undefined)return;if(!i.dataset.typed)i.value=i.dataset.old;i.placeholder=i.dataset.ph;delete i.dataset.old;delete i.dataset.ph});
+$("ver").textContent="Version "+VER;
+$("pad").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),180)});
+if(get("ver_seen")!==VER){if(has){const t=el("div",{id:"toast",role:"status"},el("img",{src:$("appicon").href,alt:""}),el("b",{textContent:"New version updated · "+VER}));document.body.append(t);setTimeout(()=>t.remove(),2000)}
+ try{localStorage.setItem("ver_seen",VER)}catch(e){}}
 </script></body></html>

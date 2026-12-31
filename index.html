@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Money</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A monthly expense tracker and budget. Enter income, monthly commitments, yearly bills such as insurance and car maintenance, and daily spending to see where money goes and how much is left.">
@@ -52,6 +52,8 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 .nav{position:relative;min-height:40px}.cp{display:block;margin:8px 0 0 auto;font-size:.8rem}
 #pad{grid-template-columns:repeat(3,72px);justify-content:center;column-gap:26px}
 #pad button{width:72px;height:72px;border-radius:50%;justify-self:center;padding:0;background:var(--bg)}
+*{touch-action:manipulation}
+.item{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
 </style></head><body><div id="shell"><main id="scroll">
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
 <div id="lock" hidden><div id="center">
@@ -143,8 +145,12 @@ function render(){
   s.value=y.m;s.onchange=()=>{M().y.find(x=>x.id===y.id).m=+s.value;save();totals()};
   const h=el("div",{className:"sub"});h.dataset.id=y.id;
   return el("div",{},el("div",{className:"row"},edit("y",y.id,"n","n","Name"),drop("y",y.id)),el("div",{className:"row"},s,el("span",{className:"n"}),edit("y",y.id,"a","a","Per year")),h)}));
- $("spend").replaceChildren(...m.spend.slice().reverse().map(e=>el("div",{className:"row"},
-  el("span",{className:"n",textContent:e.d+" "+MO[d.getMonth()]+", "+e.c+(e.n?": "+e.n:"")}),el("span",{textContent:money(e.a)}),del(()=>M().spend=M().spend.filter(x=>x.id!==e.id)))));
+ $("spend").replaceChildren(...m.spend.slice().reverse().map(e=>{
+  const set=(prop,v)=>{M().spend.find(x=>x.id===e.id)[prop]=v;save();totals()};
+  const cat=el("select",{className:"n",ariaLabel:"Type"},...[...$("sc").options].map(o=>el("option",{textContent:o.text})));cat.value=e.c;cat.onchange=()=>set("c",cat.value);
+  const amt=el("input",{className:"a",inputMode:"decimal",value:e.a||"",placeholder:"0.00",ariaLabel:"Amount"});amt.oninput=()=>set("a",num(amt.value));
+  const note=el("input",{className:"n",value:e.n||"",placeholder:"Note",ariaLabel:"Note"});note.oninput=()=>set("n",note.value);
+  return el("div",{className:"item"},el("div",{className:"sub",textContent:e.d+" "+MO[d.getMonth()]}),el("div",{className:"row"},cat,amt),el("div",{className:"row"},note,del(()=>M().spend=M().spend.filter(x=>x.id!==e.id))))}));
  totals();
  $("mview").hidden=yr;$("yview").hidden=!yr;
  [["tabm",!yr],["taby",yr]].forEach(([i,on])=>{$(i).style.background=on?"var(--ink)":"";$(i).style.color=on?"var(--card)":""});

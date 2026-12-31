@@ -59,6 +59,9 @@ html,body{height:100%;overflow:hidden}body{position:fixed;inset:0}
 .nav,#hint,#msg,#ptr{color:var(--onbg,var(--ink))}
 #toast{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px #0005;white-space:nowrap}
 #toast img{width:36px;height:36px;border-radius:9px}
+section,details,.ghost{border-radius:24px;border:1px solid rgba(0,0,0,.4);
+box-shadow:inset 0 3px 2px -1px rgba(255,255,255,.55),inset 3px 0 3px -2px rgba(255,255,255,.4),inset 0 -6px 7px -3px rgba(0,0,0,.3),inset -4px 0 5px -3px rgba(0,0,0,.22),0 4px 8px rgba(0,0,0,.22)}
+*{-webkit-tap-highlight-color:transparent}
 </style></head><body><div id="shell"><main id="scroll">
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
 <div id="lock" hidden><div id="center">
@@ -200,7 +203,7 @@ const pg=()=>$("p_"+page);
 function step(n,from=0){if(page=="set"||sliding)return;
  if(page!="salary"&&((page=="home"&&yr)||d.getMonth()+n<0||d.getMonth()+n>11)){pg().animate([{transform:`translateX(${from||-n*40}px)`},{transform:"none"}],{duration:200});return}sliding=true;document.activeElement.blur();
  pg().animate([{transform:`translateX(${from}px)`},{transform:`translateX(${-n*100}%)`,opacity:0}],{duration:170,easing:"ease-in"}).finished.then(()=>{
-  page=="salary"?d.setFullYear(yS+=n):d.setMonth(d.getMonth()+n);render();
+  page=="salary"?d.setFullYear(yS+=n,n>0?0:11):d.setMonth(d.getMonth()+n);render();
   pg().animate([{transform:`translateX(${n*100}%)`,opacity:0},{transform:"none",opacity:1}],{duration:280,easing:"ease-out"});sliding=false})}
 document.addEventListener("touchstart",e=>{sx=null;const t=e.target;if($("app").hidden||page=="set"||sliding||e.touches.length>1||t.closest("#tabs")||(t===document.activeElement&&t.matches("input")))return;
  sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now();sideways=null},{passive:true});
@@ -314,7 +317,9 @@ function paint(){const root=document.documentElement,st=root.style,ok=h=>/^#[0-9
  const tokens=h=>{TOK.forEach((t,i)=>st.setProperty("--"+t,(dark(h)?DARK:LIGHT)[i]));st.colorScheme=dark(h)?"dark":"light"};
  ["bg","onbg",...TOK].forEach(t=>st.removeProperty("--"+t));st.colorScheme="";
  if(ok(bg)){st.setProperty("--bg",bg);tokens(bg)}
- if(ok(card)){tokens(card);st.setProperty("--card",card)}
+ if(ok(card)){tokens(card);st.setProperty("--card",card);
+  const [r,g,b]=[1,3,5].map(i=>parseInt(card.slice(i,i+2),16)),lum=(r*299+g*587+b*114)/1000;
+  if(lum>80&&lum<190){const dk=dark(card);st.setProperty("--mute",dk?"#e7f2ee":"#12302b");st.setProperty("--l",dk?"#c4f7de":"#073d28");st.setProperty("--s",dk?"#ffd3df":"#6d0f2d")}}
  if(ok(bg)||ok(card)){const under=ok(bg)?bg:getComputedStyle(root).getPropertyValue("--bg").trim();if(ok(under))st.setProperty("--onbg",dark(under)?DARK[1]:LIGHT[1])}}
 const pickColour=(id,k)=>{if(get(k))$(id).value=get(k);$(id).oninput=e=>{try{localStorage.setItem(k,e.target.value)}catch(x){}paint()}};
 pickColour("bgc","bg");pickColour("cardc","card");paint();
@@ -322,7 +327,7 @@ $("bgr").onclick=()=>{try{localStorage.removeItem("bg");localStorage.removeItem(
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="1.2",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="1.3",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);

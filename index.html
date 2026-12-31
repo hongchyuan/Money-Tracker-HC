@@ -64,6 +64,9 @@ box-shadow:inset 0 3px 2px -1px rgba(255,255,255,.55),inset 3px 0 3px -2px rgba(
 *{-webkit-tap-highlight-color:transparent}
 #commit>.row,#yearly>div,#p_salary .row,#ro>.kv,#sum>.kv,#cats>.kv,#yview .kv{border-top:1px solid var(--line);padding-top:8px;padding-bottom:2px}
 #yearly>div{margin-top:8px}#spend>.item{border-top-width:1px}
+.tools{display:flex;justify-content:space-between;gap:6px;margin-top:8px}.tools button{font-size:.8rem}.tools .cp{margin:0}
+#sort input[type=checkbox]{display:none}#sort .picking input[type=checkbox]{display:block;width:22px;height:22px;flex:none}
+.picking .sel{background:var(--ink);color:var(--card)}
 </style></head><body><div id="shell"><main id="scroll">
 <p id="msg" class="sub">Opening… If this stays, open the web link in Safari.</p>
 <div id="lock" hidden><div id="center">
@@ -77,13 +80,13 @@ box-shadow:inset 0 3px 2px -1px rgba(255,255,255,.55),inset 3px 0 3px -2px rgba(
 <section><h2 style="--k:var(--d)">Income</h2><div id="ro"></div></section>
 <section><h2 style="--k:var(--s)">Spending by type</h2><div id="cats"></div></section></div><div id="yview" hidden></div></div>
 <div id="p_salary" hidden><section><h2 style="--k:var(--d)">Salary for the year</h2><div class="sub" id="from"></div><label class="row"><span class="n">Monthly salary (gross)</span><input class="a" id="inc" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Company allowance</span><input class="a" id="allow" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Income tax</span><input class="pc" id="tax_p" inputmode="decimal" aria-label="Income tax percent"><span>%</span><input class="a" id="tax_a" inputmode="decimal" placeholder="0" aria-label="Income tax amount"></div><div class="row"><span class="n">KWSP</span><input class="pc" id="kwsp_p" inputmode="decimal" aria-label="KWSP percent"><span>%</span><input class="a" id="kwsp_a" inputmode="decimal" placeholder="0" aria-label="KWSP amount"></div><label class="row"><span class="n">SOCSO</span><input class="a" id="socso" inputmode="decimal" placeholder="0"></label><div class="row"><span class="n">Perkeso SKBBK</span><input class="pc" id="skbbk_p" inputmode="decimal" placeholder="0.75" aria-label="SKBBK percent"><span>%</span><input class="a" id="skbbk_a" inputmode="decimal" placeholder="0" aria-label="SKBBK amount"></div><label class="row"><span class="n">EIS</span><input class="a" id="eis" inputmode="decimal" placeholder="0"></label></section><details data-k="side" open><summary><h2 style="--k:var(--l)">Side income <span id="tside"></span></h2></summary><div class="sub">Enter it month by month.</div><label class="row"><span class="n">Jan</span><input class="a" id="side0" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Feb</span><input class="a" id="side1" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Mar</span><input class="a" id="side2" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Apr</span><input class="a" id="side3" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">May</span><input class="a" id="side4" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Jun</span><input class="a" id="side5" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Jul</span><input class="a" id="side6" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Aug</span><input class="a" id="side7" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Sep</span><input class="a" id="side8" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Oct</span><input class="a" id="side9" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Nov</span><input class="a" id="side10" inputmode="decimal" placeholder="0"></label><label class="row"><span class="n">Dec</span><input class="a" id="side11" inputmode="decimal" placeholder="0"></label></details></div>
-<div id="p_exp" hidden><div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2></summary><button type="button" class="cp" data-copy="spend">Copy last month</button>
+<div id="p_exp" hidden><div id="sort"><details data-k="spend" open><summary><h2 style="--k:var(--s)">Spending <span id="ts"></span></h2></summary><div class="tools"><button type="button" class="sel">Select</button><button type="button" class="cp" data-copy="spend">Copy last month</button></div>
 <div class="row"><input class="n" id="sa" inputmode="decimal" placeholder="Amount"><select id="sc"><option>Food</option><option>Petrol and toll</option><option>Groceries</option><option>Shopping</option><option>Family</option><option>Health</option><option>Fun</option><option>Other</option></select></div>
 <div class="row"><input class="n" id="sn" placeholder="Note (optional)"><button id="sadd">Add spending</button></div>
 <div id="cats"></div><div id="spend"></div></details>
-<details data-k="commit" open><summary><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2></summary><button type="button" class="cp" data-copy="commit">Copy last month</button>
-<div class="sub">Ticked items are counted. Untick to leave one out.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
-<details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary><button type="button" class="cp" data-copy="yearly">Copy last month</button>
+<details data-k="commit" open><summary><h2 style="--k:var(--c)">Monthly commitments <span id="tc"></span></h2></summary><div class="tools"><button type="button" class="sel">Select</button><button type="button" class="cp" data-copy="commit">Copy last month</button></div>
+<div class="sub">Faded items aren’t counted. Tap Select to change.</div><div id="commit"></div><button class="add" id="cadd">Add commitment</button></details>
+<details data-k="yearly" open><summary><h2 style="--k:var(--y)">Yearly bills <span id="ty"></span></h2></summary><div class="tools"><button type="button" class="sel">Select</button><button type="button" class="cp" data-copy="yearly">Copy last month</button></div>
 <div class="sub">Enter the full yearly cost. 1/12 is set aside each month.</div><div id="yearly"></div><button class="add" id="yadd">Add yearly bill</button></details></div></div>
 <div id="p_set" hidden><section><label class="row"><span class="n">Currency</span><input class="a" id="cur"  maxlength="4"></label><button type="button" class="add" id="colbtn" aria-expanded="false">Colours ▸</button><div id="colours" hidden><label class="row"><span class="n">Background</span><input type="color" id="bgc" value="#eaf2ef" style="width:4rem;height:2.5rem;padding:2px"></label><label class="row"><span class="n">Section box</span><input type="color" id="cardc" value="#ffffff" style="width:4rem;height:2.5rem;padding:2px"></label><label class="row"><span class="n">Lines</span><input type="color" id="linec" value="#8aa69e" style="width:4rem;height:2.5rem;padding:2px"></label><button class="add" id="bgr">Default colours</button></div><button class="add" id="backup">Backup</button><button class="add" id="pinbtn">Change PIN</button><button class="add" id="lockbtn">Lock now</button><div class="sub" style="margin-top:12px">Restore a backup file (replaces the records on this phone)</div><input class="add" type="file" id="file2"><p class="sub" id="status"></p><p class="sub" id="ver" style="text-align:center"></p></section></div>
 </div>
@@ -112,6 +115,13 @@ function perMonth(){const now=new Date(),cur=now.getFullYear()+"-"+(now.getMonth
  Object.values(S.months).forEach(m=>m.amt=m.amt||Object.fromEntries(S.commit.map(c=>[c.id,c.a||0])));S.pm=1;save()}
 function amtField(c){const i=el("input",{className:"a",placeholder:"0.00",inputMode:"decimal",value:view().amt?.[c.id]||""});
  i.oninput=()=>{M().amt[c.id]=num(i.value);save();totals()};return i}
+let shown="";
+const on=(m,x)=>!(m.off||{})[x.id],live=(m,list)=>list.filter(x=>on(m,x));
+const rows_=k=>{const m=view();return k=="spend"?m.spend:k=="commit"?m.c:m.y};
+function setPick(card,v){card.dataset.pick=v;card.classList.toggle("picking",!!v);const k=card.dataset.k;
+ card.querySelector(".sel").textContent=!v?"Select":v=="done"?"Done":rows_(k).some(x=>on(view(),x))?"Unselect all":"Select all"}
+function tick(id,box){const t=el("input",{type:"checkbox",checked:on(view(),{id}),ariaLabel:"Count this"});if(!t.checked)box.style.opacity=".5";
+ t.onchange=()=>{const x=M();x.off={...x.off,[id]:!t.checked};box.style.opacity=t.checked?"":".5";setPick(t.closest("details"),"done");save();totals()};return t}
 function fmt(){document.querySelectorAll("#app input.a:not(#cur),#sa").forEach(i=>{if(i!==document.activeElement&&i.value!=="")i.value=num(i.value).toFixed(2)})}
 const view=()=>{const m=S.months[key()]||{paid:{},spend:[],amt:{}};return{...m,c:m.c||inherit("c"),y:m.y||inherit("y")}};
 const sal=Y=>{const k=Object.keys(S.years).filter(k=>k<=Y).sort().pop();return k?S.years[k]:{}};
@@ -150,19 +160,20 @@ function render(){
  for(let i=0;i<12;i++)$("side"+i).value=(S.months[yS+"-"+(i+1)]||{}).side||"";$("cur").value=S.cur;
  for(const k of ["inc","allow","socso","eis"])$(k).value=p[k]||"";
  $("from").textContent=S.years[Y]?"Applies to every month of "+Y+".":Object.keys(p).length?"Carried from an earlier year. Type to set "+Y+".":"Enter your salary for "+Y+".";
- $("commit").replaceChildren(...m.c.map(c=>{const off=!!(m.off||{})[c.id],t=el("input",{type:"checkbox",checked:!off,ariaLabel:"Count this"});
-  t.onchange=()=>{const x=M();x.off={...x.off,[c.id]:!t.checked};save();t.parentNode.style.opacity=t.checked?"":".5";totals()};
-  const r=el("div",{className:"row"},t,edit("c",c.id,"n","n","Name"),amtField(c),drop("c",c.id));if(off)r.style.opacity=".5";return r}));
+ $("commit").replaceChildren(...m.c.map(c=>{const r=el("div",{className:"row"});r.append(tick(c.id,r),edit("c",c.id,"n","n","Name"),amtField(c),drop("c",c.id));return r}));
  $("yearly").replaceChildren(...m.y.map(y=>{const s=el("select",{ariaLabel:"Due month"},el("option",{value:0,textContent:"Due?"}),...MO.map((n,i)=>el("option",{value:i+1,textContent:n})));
   s.value=y.m;s.onchange=()=>{M().y.find(x=>x.id===y.id).m=+s.value;save();totals()};
-  const h=el("div",{className:"sub"});h.dataset.id=y.id;
-  return el("div",{},el("div",{className:"row"},edit("y",y.id,"n","n","Name"),drop("y",y.id)),el("div",{className:"row"},s,el("span",{className:"n"}),edit("y",y.id,"a","a","Per year")),h)}));
+  const h=el("div",{className:"sub"});h.dataset.id=y.id;const box=el("div"),top=el("div",{className:"row"});
+  top.append(tick(y.id,box),edit("y",y.id,"n","n","Name"),drop("y",y.id));
+  box.append(top,el("div",{className:"row"},s,el("span",{className:"n"}),edit("y",y.id,"a","a","Per year")),h);return box}));
  $("spend").replaceChildren(...m.spend.slice().reverse().map(e=>{
   const set=(prop,v)=>{M().spend.find(x=>x.id===e.id)[prop]=v;save();totals()};
   const cat=el("select",{className:"n",ariaLabel:"Type"},...[...$("sc").options].map(o=>el("option",{textContent:o.text})));cat.value=e.c;cat.onchange=()=>set("c",cat.value);
   const amt=el("input",{className:"a",inputMode:"decimal",value:e.a||"",placeholder:"0.00",ariaLabel:"Amount"});amt.oninput=()=>set("a",num(amt.value));
   const note=el("input",{className:"n",value:e.n||"",placeholder:"Note",ariaLabel:"Note"});note.oninput=()=>set("n",note.value);
-  return el("div",{className:"item"},el("div",{className:"sub",textContent:e.d+" "+MO[d.getMonth()]}),el("div",{className:"row"},cat,amt),el("div",{className:"row"},note,del(()=>M().spend=M().spend.filter(x=>x.id!==e.id))))}));
+  const box=el("div",{className:"item"}),top=el("div",{className:"row"});top.append(tick(e.id,box),cat,amt);
+  box.append(el("div",{className:"sub",textContent:e.d+" "+MO[d.getMonth()]}),top,el("div",{className:"row"},note,del(()=>M().spend=M().spend.filter(x=>x.id!==e.id))));return box}));
+ if(shown!==key()+page){shown=key()+page;document.querySelectorAll("#sort>details").forEach(c=>setPick(c,""))}
  totals();
  $("mview").hidden=yr;$("yview").hidden=!yr;
  [["tabm",!yr],["taby",yr]].forEach(([i,on])=>{$(i).style.background=on?"var(--ink)":"";$(i).style.color=on?"var(--card)":""});
@@ -172,8 +183,8 @@ function year(){
  const Y=d.getFullYear(),now=new Date(),cur=now.getFullYear()+"-"+(now.getMonth()+1),sum=a=>a.reduce((t,x)=>t+x.a,0),rows=[],by={};let cc=0,yt=0;const ylist=inherit("y",Y+"-12");
  let inc=0,out=0,dd=0;
  MO.forEach((n,i)=>{const k=Y+"-"+(i+1),m=S.months[k]||(k==cur&&{spend:[]});if(!m)return;
-  const p=sal(Y),got=(p.inc||0)+(p.allow||0)+(m.side||0),cm=commitSum({...m,c:m.c||inherit("c",k)}),ym=sum(m.y||inherit("y",k))/12,used=cm+ym+sum(m.spend)+ded(p);cc+=cm;yt+=ym;dd+=ded(p);inc+=got;out+=used;
-  m.spend.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);rows.push([n,got,used])});
+  const p=sal(Y),got=(p.inc||0)+(p.allow||0)+(m.side||0),cm=commitSum({...m,c:m.c||inherit("c",k)}),ym=sum(live(m,m.y||inherit("y",k)))/12,used=cm+ym+sum(live(m,m.spend))+ded(p);cc+=cm;yt+=ym;dd+=ded(p);inc+=got;out+=used;
+  live(m,m.spend).forEach(x=>by[x.c]=(by[x.c]||0)+x.a);rows.push([n,got,used])});
  by["Tax, KWSP, SOCSO, EIS"]=dd;by["Monthly commitments"]=cc;by["Yearly bills (set aside)"]=yt;
  const kv=(a,b)=>el("div",{className:"kv"},el("span",{textContent:a}),el("b",{textContent:b}));
  const box=(title,...kids)=>el("section",{},el("h2",{textContent:title}),...kids);
@@ -185,7 +196,7 @@ function year(){
   box("Yearly bills, full amount",...ylist.map(b=>kv(b.n+(b.m?" ("+MO[b.m-1]+")":""),money(b.a))),kv("Total",money(sum(ylist)))));
 }
 function totals(){
- const m=view(),p=sal(d.getFullYear()),sum=a=>a.reduce((t,x)=>t+x.a,0),c=commitSum(m),y=sum(m.y)/12,s=sum(m.spend),inc=p.inc||0,dv=ded(p),total=inc+(p.allow||0)+(m.side||0),left=total-c-y-s-dv;
+ const m=view(),p=sal(d.getFullYear()),sum=a=>a.reduce((t,x)=>t+x.a,0),c=commitSum(m),y=sum(live(m,m.y))/12,s=sum(live(m,m.spend)),inc=p.inc||0,dv=ded(p),total=inc+(p.allow||0)+(m.side||0),left=total-c-y-s-dv;
  $("left").textContent=money(left);$("left").style.color=left<0?"var(--s)":"var(--l)";
  $("tc").textContent=money(c);$("ty").textContent=money(y)+"/mo";$("ts").textContent=money(s);
  const kv=(a,b)=>el("div",{className:"kv"},el("span",{textContent:a}),el("b",{textContent:b}));
@@ -194,7 +205,7 @@ function totals(){
  const parts=[["Tax and contributions",dv,"d"],["Commitments",c,"c"],["Yearly set-aside",y,"y"],["Spending",s,"s"],["Left",Math.max(0,left),"l"]],base=Math.max(total,c+y+s+dv)||1;
  $("bar").replaceChildren(...parts.map(q=>{const e=el("span");e.style.cssText=`width:${q[1]/base*100}%;background:var(--${q[2]})`;return e}));
  $("sum").replaceChildren(...parts.slice(0,4).map(q=>{const i=el("i");i.style.background=`var(--${q[2]})`;return el("div",{className:"kv"},el("span",{},i,q[0]),el("b",{textContent:money(q[1])}))}));
- const by={};m.spend.forEach(e=>by[e.c]=(by[e.c]||0)+e.a);const list=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ const by={};live(m,m.spend).forEach(e=>by[e.c]=(by[e.c]||0)+e.a);const list=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  $("cats").replaceChildren(...(list.length?list.map(([n,v])=>kv((ICON[n]||"📦")+"  "+n,money(v))):[el("div",{className:"sub",textContent:"Nothing yet. Add it in Expenses."})]));
  $("tside").textContent=money(MO.reduce((t,_,i)=>t+((S.months[yS+"-"+(i+1)]||{}).side||0),0));
  fmt();
@@ -234,6 +245,9 @@ function copyLast(kind){
  else if(kind=="commit")list.forEach(c=>{if(!m.c.some(x=>x.id===c.id))m.c.push({...c});m.amt[c.id]=old.amt[c.id]});
  else list.forEach(b=>{const i=m.y.findIndex(x=>x.id===b.id);if(i<0)m.y.push({...b});else m.y[i]={...b}});
  save();render()}
+document.querySelectorAll(".sel").forEach(b=>b.onclick=()=>{const card=b.closest("details"),v=card.dataset.pick;
+ if(!v)return setPick(card,"all");if(v=="done")return setPick(card,"");
+ const m=M(),list=rows_(card.dataset.k),any=list.some(x=>on(m,x));m.off={...m.off};list.forEach(x=>m.off[x.id]=any);save();render();setPick(card,"done")});
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLast(b.dataset.copy));
 document.addEventListener("focusout",()=>setTimeout(fmt));
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("#app input"))e.target.blur()});
@@ -331,7 +345,7 @@ $("colbtn").onclick=()=>{const c=$("colours");c.hidden=!c.hidden;$("colbtn").tex
 $("file2").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const x=JSON.parse(await f.text());if(!x.data||!x.salt||!x.iv)throw 0;await chain;box=x;changing=true;$("app").hidden=true;$("lock").hidden=false;screen("Enter the backup’s PIN","This replaces the records on this phone. To cancel, close and reopen the app.")}
  catch(x){alert("That file isn’t a My Money backup.")}e.target.value=""};
-const VER="1.4",ptr=$("ptr");let py=null,px=0,pt=0;
+const VER="1.6",ptr=$("ptr");let py=null,px=0,pt=0;
 async function refresh(){ptr.hidden=false;ptr.textContent="Refreshing…";document.activeElement.blur();await chain;
  try{const x=JSON.parse(get("money_enc")),out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(x.iv)},key_,unb(x.data));S=JSON.parse(new TextDecoder().decode(out))}catch(e){}
  render();ptr.textContent="Up to date ✓";setTimeout(()=>ptr.hidden=true,1500);
